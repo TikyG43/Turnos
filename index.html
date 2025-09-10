@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Turnos</title>
+  <!-- Importar TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Arial', sans-serif;
+    }
+    .btn-violet {
+      background-color: #7B68EE;
+      color: #ffffff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      transition: background-color 0.3s;
+    }
+    .btn-violet:hover {
+      background-color: #6A5ACD;
+    }
+    .nav-link {
+      background-color: #7B68EE;
+      color: #ffffff;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.375rem;
+      margin: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .nav-link:hover {
+      background-color: #6A5ACD;
+    }
+    .card {
+      background-color: #1a1a1a;
+      border: 1px solid #7B68EE;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin: 1rem 0;
+      color: #ffffff;
+    }
+    input[type="checkbox"] {
+      appearance: none;
+      height: 20px;
+      width: 20px;
+      background-color: #000000;
+      border: 2px solid #7B68EE;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    input[type="checkbox"]:checked {
+      background-color: #7B68EE;
+    }
+    input, select, textarea {
+      background-color: #222222;
+      color: #ffffff;
+      border: 1px solid #7B68EE;
+      border-radius: 0.375rem;
+    }
+    input::placeholder {
+      color: #bbb;
+    }
+    label {
+      color: #ddd;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body class="p-4">
+  <header class="text-center mb-6">
+    <h1 class="text-2xl font-bold text-violet-400">Turnos</h1>
+    <nav id="nav" class="mt-4">
+      <button class="nav-link" onclick="showPage('agendar')">Agendar Turno</button>
+      <button class="nav-link" onclick="showPage('ver')">Ver Turnos Agendados</button>
+    </nav>
+  </header>
+
+  <!-- Página de Agendar Turno -->
+  <div id="agendar-page" class="page hidden">
+    <h2 class="text-xl mb-4 text-violet-400">Agendar Nuevo Turno</h2>
+    <form id="turno-form" class="bg-black p-6 rounded-lg shadow-md border border-violet-600">
+      <div class="mb-4">
+        <label class="block text-sm font-medium">Nombre de la Clienta:</label>
+        <input type="text" id="client-name" class="mt-1 p-2 w-full" required />
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium">Servicios (selecciona uno o más):</label>
+        <div class="grid grid-cols-2 gap-2 mt-1">
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="soft gel" /> Soft Gel
+          </label>
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="capping" /> Capping
+          </label>
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="esmaltado semipermanente" /> Esmaltado Semipermanente
+          </label>
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="retiro" /> Retiro
+          </label>
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="arreglo" /> Arreglo
+          </label>
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="pestañas" /> Pestañas
+          </label>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium">Áreas (selecciona una o más):</label>
+        <div class="flex gap-4 mt-1">
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="manos" /> Manos
+          </label>
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2" value="pies" /> Pies
+          </label>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium">Fecha y Hora:</label>
+        <input type="datetime-local" id="date-time" class="mt-1 p-2 w-full" required />
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium">Precio Total del Servicio:</label>
+        <input type="number" id="price" class="mt-1 p-2 w-full" min="0" step="0.01" required />
+      </div>
+      <div class="mb-4">
+        <label class="flex items-center">
+          <input type="checkbox" id="deposit-paid" class="mr-2" /> Seña Pagada
+        </label>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium">Imagen de Referencia (upload simulado):</label>
+        <input type="file" id="reference-image" accept="image/*" class="mt-1" />
+        <div class="mt-2">
+          <img
+            id="image-preview"
+            class="hidden w-32 h-32 object-cover border border-violet-600 rounded"
+            src="https://placehold.co/150x150/black/white?text=Dise%C3%B1o+de+Referencia"
+            alt="Imagen de diseño de referencia personalizada para el servicio de manicura, mostrando uñas elegantes y coloridas en estilo moderno y creativo con tonos violetas y detalles finos en una composición simétrica y atractiva sobre fondo negro para contraste elegante y visual atractivo"
+          />
+        </div>
+      </div>
+      <button type="submit" class="btn-violet">Guardar Turno</button>
+    </form>
+  </div>
+
+  <!-- Página de Ver Turnos -->
+  <div id="ver-page" class="page hidden">
+    <h2 class="text-xl mb-4 text-violet-400">Turnos Agendados</h2>
+    <div id="turnos-list" class="space-y-4"></div>
+    <div id="weekly-total" class="mt-6 text-lg font-bold text-violet-400"></div>
+  </div>
+
+  <!-- Modal para editar turno -->
+  <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center z-50">
+    <div class="bg-gray-900 p-6 rounded border border-violet-600 w-11/12 max-w-lg">
+      <h3 class="text-lg font-bold mb-4 text-violet-400">Editar Turno</h3>
+      <form id="edit-form">
+        <div class="mb-4">
+          <label class="block text-sm font-medium">Nombre de la Clienta:</label>
+          <input type="text" id="edit-client-name" class="mt-1 p-2 w-full" required />
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium">Servicios (selecciona uno o más):</label>
+          <div class="grid grid-cols-2 gap-2 mt-1" id="edit-services-container"></div>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium">Áreas (selecciona una o más):</label>
+          <div class="flex gap-4 mt-1" id="edit-areas-container"></div>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium">Fecha y Hora:</label>
+          <input type="datetime-local" id="edit-date-time" class="mt-1 p-2 w-full" required />
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium">Precio Total del Servicio:</label>
+          <input type="number" id="edit-price" class="mt-1 p-2 w-full" min="0" step="0.01" required />
+        </div>
+        <div class="mb-4">
+          <label class="flex items-center">
+            <input type="checkbox" id="edit-deposit-paid" class="mr-2" /> Seña Pagada
+          </label>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium">Imagen de Referencia (upload simulado):</label>
+          <input type="file" id="edit-reference-image" accept="image/*" class="mt-1" />
+          <div class="mt-2">
+            <img
+              id="edit-image-preview"
+              class="hidden w-32 h-32 object-cover border border-violet-600 rounded"
+              src="https://placehold.co/150x150/black/white?text=Dise%C3%B1o+de+Referencia"
+              alt="Imagen de diseño de referencia actualizada para el servicio de manicura, mostrando uñas elegantes con colores violetas en composición moderna y simétrica sobre fondo negro para fácil visualización"
+            />
+          </div>
+        </div>
+        <div class="flex justify-between">
+          <button type="submit" class="btn-violet">Guardar Cambios</button>
+          <button type="button" class="btn-violet" onclick="closeModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const servicesList = [
+      "soft gel",
+      "capping",
+      "esmaltado semipermanente",
+      "retiro",
+      "arreglo",
+      "pestañas"
+    ];
+    const areasList = ["manos", "pies"];
+
+    let currentEditIndex = null;
+
+    function showPage(page) {
+      document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+      document.getElementById(page + "-page").classList.remove("hidden");
+      if (page === "ver") {
+        loadTurnos();
+      }
+    }
+    showPage("agendar");
+
+    function showImagePreview(input, previewId) {
+      const file = input.files[0];
+      const img = document.getElementById(previewId);
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        img.classList.remove("hidden");
+      } else {
+        img.src = "https://placehold.co/150x150/black/white?text=Dise%C3%B1o+de+Referencia";
+        img.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("reference-image").addEventListener("change", function () {
+      showImagePreview(this, "image-preview");
+    });
+    document.getElementById("edit-reference-image").addEventListener("change", function () {
+      showImagePreview(this, "edit-image-preview");
+    });
+
+    document.getElementById("turno-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const clientName = document.getElementById("client-name").value.trim();
+      const services = Array.from(
+        document.querySelectorAll('#turno-form input[type="checkbox"]:checked')
+      ).map(cb => cb.value).filter(v => servicesList.includes(v));
+      const areas = Array.from(
+        document.querySelectorAll('#turno-form input[type="checkbox"]:checked')
+      ).map(cb => cb.value).filter(v => areasList.includes(v));
+      const dateTime = document.getElementById("date-time").value;
+      const price = parseFloat(document.getElementById("price").value);
+      const depositPaid = document.getElementById("deposit-paid").checked;
+      const referenceImageInput = document.getElementById("reference-image");
+      let referenceImage = "https://placehold.co/150x150/black/white?text=Dise%C3%B1o+de+Referencia";
+
+      if (referenceImageInput.files[0]) {
+        referenceImage = URL.createObjectURL(referenceImageInput.files[0]);
+      }
+
+      if (!clientName) {
+        alert("Ingresa el nombre de la clienta.");
+        return;
+      }
+      if (services.length === 0) {
+        alert("Selecciona al menos un servicio.");
+        return;
+      }
+      if (areas.length === 0) {
+        alert("Selecciona al menos un área.");
+        return;
+      }
+      if (!dateTime) {
+        alert("Selecciona fecha y hora.");
+        return;
+      }
+      if (!price || price <= 0) {
+        alert("Ingresa un precio válido.");
+        return;
+      }
+
+      const turnos = JSON.parse(localStorage.getItem("turnos") || "[]");
+      turnos.push({
+        clientName,
+        services,
+        areas,
+        dateTime,
+        price,
+        depositPaid,
+        referenceImage
+      });
+      localStorage.setItem("turnos", JSON.stringify(turnos));
+      alert("Turno agendado exitosamente!");
+      this.reset();
+      document.getElementById("image-preview").classList.add("hidden");
+    });
+
+    function loadTurnos() {
+      let turnos = JSON.parse(localStorage.getItem("turnos") || "[]");
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+      // 1. Filtrar y eliminar turnos con más de 30 días de antigüedad
+      const filteredTurnos = turnos.filter(turno => {
+        const turnoDate = new Date(turno.dateTime);
+        return turnoDate >= thirtyDaysAgo;
+      });
+
+      // Actualizar localStorage solo si hubo cambios (turnos eliminados)
+      if (filteredTurnos.length !== turnos.length) {
+        localStorage.setItem("turnos", JSON.stringify(filteredTurnos));
+        turnos = filteredTurnos; // Usar la lista filtrada para el resto de la función
+      }
+
+      // 2. Ordenar los turnos por fecha y hora (más reciente primero)
+      turnos.sort((a, b) => {
+        const dateA = new Date(a.dateTime);
+        const dateB = new Date(b.dateTime);
+        return dateB - dateA; // CAMBIO AQUÍ: b - a para orden descendente (más reciente arriba)
+      });
+
+      const list = document.getElementById("turnos-list");
+      list.innerHTML = "";
+      let weeklyTotal = 0;
+
+      turnos.forEach((turno, index) => {
+        const turnoDate = new Date(turno.dateTime);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3 class="text-lg font-semibold text-violet-400">${turno.clientName}</h3>
+          <p>Servicios: ${turno.services.join(", ")}</p>
+          <p>Áreas: ${turno.areas.join(", ")}</p>
+          <p>Fecha y Hora: ${turnoDate.toLocaleString()}</p>
+          <p>Precio: $${turno.price.toFixed(2)}</p>
+          <p>Seña Pagada: ${turno.depositPaid ? "Sí" : "No"}</p>
+          <div class="mt-2">
+            <img src="${turno.referenceImage}" alt="Diseño de referencia para ${turno.clientName}" class="w-24 h-24 object-cover border border-violet-600 rounded" />
+          </div>
+          <button class="btn-violet mt-2 mr-2" onclick="editTurno(${index})">Editar</button>
+          <button class="btn-violet mt-2" onclick="cancelTurno(${index})">Cancelar</button>
+        `;
+        list.appendChild(card);
+
+        if (turnoDate >= weekAgo && turno.depositPaid) {
+          weeklyTotal += turno.price;
+        }
+      });
+
+      document.getElementById("weekly-total").textContent = `Total Ganancias Semana: $${weeklyTotal.toFixed(2)}`;
+    }
+
+    function cancelTurno(index) {
+      if (confirm("¿Cancelar este turno?")) {
+        const turnos = JSON.parse(localStorage.getItem("turnos") || "[]");
+        // Es importante re-filtrar y re-ordenar después de una cancelación para mantener la consistencia
+        const now = new Date();
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        let currentTurnos = turnos.filter(turno => {
+          const turnoDate = new Date(turno.dateTime);
+          return turnoDate >= thirtyDaysAgo;
+        });
+
+        // Ordenar para que el índice coincida con la vista actual
+        currentTurnos.sort((a, b) => {
+            const dateA = new Date(a.dateTime);
+            const dateB = new Date(b.dateTime);
+            return dateB - dateA; // Asegurar el mismo orden que en loadTurnos
+        });
+
+        // Obtener el turno a eliminar de la lista ordenada
+        const turnoToDelete = currentTurnos[index];
+
+        // Encontrar el índice de este turno en la lista original (sin ordenar)
+        const originalIndexInFullList = turnos.findIndex(t =>
+            t.dateTime === turnoToDelete.dateTime && t.clientName === turnoToDelete.clientName
+        );
+
+        if (originalIndexInFullList !== -1) {
+            turnos.splice(originalIndexInFullList, 1); // Eliminar de la lista original
+            localStorage.setItem("turnos", JSON.stringify(turnos)); // Guardar la lista actualizada
+            loadTurnos(); // Recargar para asegurar el orden y la visualización correcta
+        } else {
+            alert("Error: No se pudo encontrar el turno para cancelar.");
+        }
+      }
+    }
+
+    function editTurno(index) {
+      currentEditIndex = index;
+      const turnos = JSON.parse(localStorage.getItem("turnos") || "[]");
+      // Asegurarse de que el índice se refiere al turno correcto en la lista actual (filtrada/ordenada)
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      let currentTurnos = turnos.filter(turno => {
+        const turnoDate = new Date(turno.dateTime);
+        return turnoDate >= thirtyDaysAgo;
+      });
+      currentTurnos.sort((a, b) => {
+        const dateA = new Date(a.dateTime);
+        const dateB = new Date(b.dateTime);
+        return dateB - dateA; // Asegurar el mismo orden que en loadTurnos
+      });
+
+      const turno = currentTurnos[index]; // Obtener el turno del índice en la lista actual
+
+      document.getElementById("edit-modal").classList.remove("hidden");
+
+      document.getElementById("edit-client-name").value = turno.clientName;
+      document.getElementById("edit-price").value = turno.price.toFixed(2);
+      document.getElementById("edit-date-time").value = turno.dateTime;
+
+      const editServicesContainer = document.getElementById("edit-services-container");
+      editServicesContainer.innerHTML = "";
+      servicesList.forEach(service => {
+        const checked = turno.services.includes(service) ? "checked" : "";
+        const label = document.createElement("label");
+        label.className = "flex items-center";
+        label.innerHTML = `<input type="checkbox" class="mr-2" value="${service}" ${checked} /> ${service}`;
+        editServicesContainer.appendChild(label);
+      });
+
+      const editAreasContainer = document.getElementById("edit-areas-container");
+      editAreasContainer.innerHTML = "";
+      areasList.forEach(area => {
+        const checked = turno.areas.includes(area) ? "checked" : "";
+        const label = document.createElement("label");
+        label.className = "flex items-center";
+        label.innerHTML = `<input type="checkbox" class="mr-2" value="${area}" ${checked} /> ${area}`;
+        editAreasContainer.appendChild(label);
+      });
+
+      document.getElementById("edit-deposit-paid").checked = turno.depositPaid;
+
+      const editImagePreview = document.getElementById("edit-image-preview");
+      editImagePreview.src = turno.referenceImage;
+      if (turno.referenceImage !== "https://placehold.co/150x150/black/white?text=Dise%C3%B1o+de+Referencia") {
+        editImagePreview.classList.remove("hidden");
+      } else {
+        editImagePreview.classList.add("hidden");
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("edit-modal").classList.add("hidden");
+      currentEditIndex = null;
+    }
+
+    document.getElementById("edit-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const clientName = document.getElementById("edit-client-name").value.trim();
+      const services = Array.from(
+        document.querySelectorAll('#edit-services-container input[type="checkbox"]:checked')
+      ).map(cb => cb.value);
+      const areas = Array.from(
+        document.querySelectorAll('#edit-areas-container input[type="checkbox"]:checked')
+      ).map(cb => cb.value);
+      const dateTime = document.getElementById("edit-date-time").value;
+      const price = parseFloat(document.getElementById("edit-price").value);
+      const depositPaid = document.getElementById("edit-deposit-paid").checked;
+      let referenceImage = "https://placehold.co/150x150/black/white?text=Dise%C3%B1o+de+Referencia";
+      const referenceImageInput = document.getElementById("edit-reference-image");
+
+      if (referenceImageInput.files[0]) {
+        referenceImage = URL.createObjectURL(referenceImageInput.files[0]);
+      } else if (currentEditIndex !== null) {
+        const turnos = JSON.parse(localStorage.getItem("turnos") || "[]");
+        // Obtener la imagen de referencia original del turno que se está editando
+        const now = new Date();
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        let currentTurnos = turnos.filter(turno => {
+          const turnoDate = new Date(turno.dateTime);
+          return turnoDate >= thirtyDaysAgo;
+        });
+        currentTurnos.sort((a, b) => {
+          const dateA = new Date(a.dateTime);
+          const dateB = new Date(b.dateTime);
+          return dateB - dateA; // Asegurar el mismo orden que en loadTurnos
+        });
+        referenceImage = currentTurnos[currentEditIndex].referenceImage;
+      }
+
+      if (!clientName) {
+        alert("Ingresa el nombre de la clienta.");
+        return;
+      }
+      if (services.length === 0) {
+        alert("Selecciona al menos un servicio.");
+        return;
+      }
+      if (areas.length === 0) {
+        alert("Selecciona al menos un área.");
+        return;
+      }
+      if (!dateTime) {
+        alert("Selecciona fecha y hora.");
+        return;
+      }
+      if (!price || price <= 0) {
+        alert("Ingresa un precio válido.");
+        return;
+      }
+
+      const turnos = JSON.parse(localStorage.getItem("turnos") || "[]");
+      // Encontrar el turno original en la lista completa para actualizarlo
+      // Esto es crucial porque el `currentEditIndex` se basa en la lista filtrada/ordenada
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      let currentTurnos = turnos.filter(turno => {
+        const turnoDate = new Date(turno.dateTime);
+        return turnoDate >= thirtyDaysAgo;
+      });
+      currentTurnos.sort((a, b) => {
+        const dateA = new Date(a.dateTime);
+        const dateB = new Date(b.dateTime);
+        return dateB - dateA; // Asegurar el mismo orden que en loadTurnos
+      });
+
+      // Encontrar el turno original por su contenido (o un ID si lo tuvieras)
+      // Para simplificar, asumiremos que el turno en `currentEditIndex` de `currentTurnos`
+      // corresponde a un turno en la lista `turnos` que tiene la misma `dateTime` y `clientName`
+      const originalTurnoToUpdate = currentTurnos[currentEditIndex];
+      const originalIndexInFullList = turnos.findIndex(t =>
+        t.dateTime === originalTurnoToUpdate.dateTime && t.clientName === originalTurnoToUpdate.clientName
+      );
+
+      if (originalIndexInFullList !== -1) {
+        turnos[originalIndexInFullList] = {
+          clientName,
+          services,
+          areas,
+          dateTime,
+          price,
+          depositPaid,
+          referenceImage
+        };
+        localStorage.setItem("turnos", JSON.stringify(turnos));
+        alert("Turno actualizado exitosamente!");
+        closeModal();
+        loadTurnos();
+      } else {
+        alert("Error: No se pudo encontrar el turno original para actualizar.");
+      }
+    });
+
+    // Inicializar
+    loadTurnos();
+  </script>
+</body>
+</html>
